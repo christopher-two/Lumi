@@ -177,7 +177,7 @@ Pasos de instalación:
 4. Concede el permiso de cámara cuando el escáner lo solicite.
 
 > [!NOTE]
-> El APK publicado en Releases se compila a partir de este proyecto. La generación con IA requiere que la compilación se haya realizado con una API key válida de Gemini en `local.properties` (ver [Configuración de Gemini](#configuración-de-gemini)).
+> El APK publicado en Releases se compiló con una API key de ejemplo (`TU_API_KEY_DE_GEMINI`), no con una clave real. Sirve para probar la interfaz, el onboarding y el escáner, pero **la generación con IA no funcionará** hasta que compiles tu propia versión: clona el repositorio, coloca tu API key real en `local.properties` (`gemini.key`) y vuelve a compilar. La clave **no se puede ingresar desde la interfaz de la app** (ver [Configuración de Gemini](#configuración-de-gemini)).
 
 ## Compilación local
 
@@ -228,6 +228,8 @@ gemini.key=TU_API_KEY_DE_GEMINI
 ```
 
 `app/build.gradle.kts` la inyecta en `BuildConfig.GEMINI_API_KEY`. El archivo `local.properties` está en `.gitignore`, por lo que no debe subirse al repositorio.
+
+La API key se configura únicamente en tiempo de compilación; la app no incluye una pantalla de ajustes para ingresarla en tiempo de ejecución. Cada persona que quiera usar la generación con IA debe compilar su propia versión con su clave.
 
 Si la clave está vacía, la app muestra un error indicando que no se configuró la API key.
 
