@@ -11,9 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.firstOrNull
-import org.christophertwo.qr.core.common.RoutesStart
+import org.christophertwo.qr.core.common.route.RoutesStart
 import org.christophertwo.qr.core.ui.theme.QrTheme
-import org.christophertwo.qr.data.session.api.SessionRepository
+import org.christophertwo.qr.onboarding.domain.usecase.IsOnboardingCompletedUseCase
 import org.christophertwo.qr.presentation.navigation.NavigationStart
 import org.koin.compose.koinInject
 
@@ -23,17 +23,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
-            val sessionRepository = koinInject<SessionRepository>()
-            var isSessionUser by remember { mutableStateOf(false) }
+            val isOnboardingCompleted = koinInject<IsOnboardingCompletedUseCase>()
+            var startDestination by remember { mutableStateOf<String?>(null) }
 
             LaunchedEffect(Unit) {
-                isSessionUser = sessionRepository.isUserLoggedIn().firstOrNull() == true
+                val onboardingCompleted = isOnboardingCompleted().firstOrNull() == true
+                startDestination = if (onboardingCompleted) {
+                    RoutesStart.Generator.route
+                } else {
+                    RoutesStart.Onboarding.route
+                }
             }
 
             QrTheme {
-                when {
-                    isSessionUser -> NavigationStart(navController = navController, startDestination = RoutesStart.Generator.route)
-                    else -> NavigationStart(navController = navController)
+                startDestination?.let { destination ->
+                    NavigationStart(
+                        navController = navController,
+                        startDestination = destination
+                    )
                 }
             }
         }

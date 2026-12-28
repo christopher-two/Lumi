@@ -1,18 +1,28 @@
 package org.christophertwo.qr.di
 
+import org.christophertwo.qr.core.common.di.DiQualifiers
+import org.christophertwo.qr.generator.data.remote.GeminiQrRemoteDataSource
+import org.christophertwo.qr.generator.data.repository.QrGenerationRepositoryImpl
+import org.christophertwo.qr.generator.data.repository.QrImageRepositoryImpl
+import org.christophertwo.qr.generator.domain.repository.QrGenerationRepository
+import org.christophertwo.qr.generator.domain.repository.QrImageRepository
+import org.christophertwo.qr.onboarding.data.repository.DataStoreOnboardingRepository
+import org.christophertwo.qr.onboarding.domain.repository.OnboardingRepository
+import org.christophertwo.qr.scanner.data.repository.MlKitBarcodeScannerRepositoryImpl
+import org.christophertwo.qr.scanner.domain.repository.BarcodeScanningRepository
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-// Importar implementaciones desde la capa data
-import org.christophertwo.qr.data.impl.BarcodeScanningRepositoryImpl
-import org.christophertwo.qr.data.impl.GeminiRepositoryImpl
-import org.christophertwo.qr.data.repository.BarcodeScanningRepository
-import org.christophertwo.qr.data.repository.GeminiRepository
-
 val repositoryModule: Module
     get() = module {
-        factoryOf(::BarcodeScanningRepositoryImpl).bind(BarcodeScanningRepository::class)
-        factoryOf(::GeminiRepositoryImpl).bind(GeminiRepository::class)
+        single<OnboardingRepository> {
+            DataStoreOnboardingRepository(get(qualifier = DiQualifiers.SETTINGS_DATASTORE))
+        }
+        single { GeminiQrRemoteDataSource() }
+        factoryOf(::QrGenerationRepositoryImpl).bind<QrGenerationRepository>()
+        singleOf(::QrImageRepositoryImpl).bind<QrImageRepository>()
+        factoryOf(::MlKitBarcodeScannerRepositoryImpl).bind<BarcodeScanningRepository>()
     }
